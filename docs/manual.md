@@ -1069,17 +1069,18 @@ PUBLIC_IP=<公网IP>
 - 大屏监控：独立布局，10 秒刷新。
 - 告警中心：源站健康、证书到期、节点离线、命中率、WAF 突增。
 - 通知渠道：SMTP、Webhook（可选 HMAC）、Telegram。
-- 访问日志：按域名和状态过滤，支持服务端翻页查看保留期内的全部记录。
+- 访问日志：按域名、客户端 IP 和状态过滤，支持服务端翻页查看保留期内的全部记录。
 - WAF 事件：在「安全 → WAF 事件」查看全站事件，也可在站点 WAF 中查看单站事件；事件 IP 可直接加入全局或本站黑名单。
 - 操作审计：管理员可见。
 
 访问日志和 WAF 事件 API 支持分页：
 
 ```http
-GET /api/v1/access-logs?page=1&page_size=100
+GET /api/v1/access-logs?page=1&page_size=100&host=cdn.example.com&client_ip=203.0.113.9&status_class=4xx
 GET /api/v1/waf/events?page=1&page_size=100&domain=cdn.example.com&action=block
 ```
 
+访问日志可按 `host`、`client_ip`（精确匹配）、`status_class`（`2xx`/`3xx`/`4xx`/`5xx`）筛选。
 带 `page` 或 `page_size` 时返回 `{ "items": [], "page": 1, "page_size": 100, "has_more": true }`；
 每页可选 50/100/200/500 条，接口上限为 500。只能查看仍在日志保留期内的数据。
 

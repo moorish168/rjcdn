@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <div class="page-title">访问日志</div>
-        <div class="page-desc">按站点和状态筛选访问记录，可翻页查看保留期内的全部数据</div>
+        <div class="page-desc">按站点、客户端 IP 和状态筛选访问记录，可翻页查看保留期内的全部数据</div>
       </div>
       <div class="page-actions">
         <button class="btn btn-default" type="button" @click="exportLogs">
@@ -20,6 +20,8 @@
     <div class="card">
       <div class="filter-bar">
         <input v-model="host" class="input" placeholder="按域名筛选，如 cdn.example.com" style="min-width: 240px"
+          @keyup.enter="load(1)" />
+        <input v-model="clientIp" class="input" placeholder="客户端 IP，如 203.0.113.9" style="min-width: 180px"
           @keyup.enter="load(1)" />
         <select v-model="statusClass" class="select">
           <option value="">全部状态码</option>
@@ -138,6 +140,7 @@ const toast = useToast()
 
 const rows = ref<any[]>([])
 const host = ref('')
+const clientIp = ref('')
 const statusClass = ref('')
 const loading = ref(false)
 const page = ref(1)
@@ -176,7 +179,9 @@ async function load(nextPage = page.value) {
   try {
     const q = new URLSearchParams()
     const hostValue = host.value.trim()
+    const ipValue = clientIp.value.trim()
     if (hostValue) q.set('host', hostValue)
+    if (ipValue) q.set('client_ip', ipValue)
     if (statusClass.value) q.set('status_class', statusClass.value)
     q.set('page', String(nextPage))
     q.set('page_size', String(pageSize.value))

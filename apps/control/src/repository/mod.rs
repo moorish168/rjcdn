@@ -3355,6 +3355,7 @@ pub async fn list_access_logs(
     pool: &PgPool,
     host: Option<&str>,
     visible_hosts: Option<Vec<String>>,
+    client_ip: Option<&str>,
     status_min: Option<i32>,
     status_max: Option<i32>,
     limit: i64,
@@ -3368,14 +3369,16 @@ pub async fn list_access_logs(
         WHERE host <> ''
           AND ($1::text IS NULL OR host = $1)
           AND ($2::text[] IS NULL OR host = ANY($2))
-          AND ($3::int IS NULL OR status >= $3)
-          AND ($4::int IS NULL OR status < $4)
+          AND ($3::text IS NULL OR client_ip = $3)
+          AND ($4::int IS NULL OR status >= $4)
+          AND ($5::int IS NULL OR status < $5)
         ORDER BY ts DESC, id DESC
-        LIMIT $5 OFFSET $6
+        LIMIT $6 OFFSET $7
         "#,
     )
     .bind(host.filter(|s| !s.is_empty()))
     .bind(visible_hosts)
+    .bind(client_ip.filter(|s| !s.is_empty()))
     .bind(status_min)
     .bind(status_max)
     .bind(limit)

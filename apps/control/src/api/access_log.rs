@@ -68,6 +68,7 @@ pub struct ReportAck {
 #[derive(Deserialize)]
 pub struct ListQuery {
     pub host: Option<String>,
+    pub client_ip: Option<String>,
     pub limit: Option<i64>,
     pub page: Option<i64>,
     pub page_size: Option<i64>,
@@ -276,10 +277,16 @@ pub async fn list(
     } else {
         0
     };
+    let client_ip = q
+        .client_ip
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
     let rows = repository::list_access_logs(
         &state.pool,
         q.host.as_deref(),
         visible_hosts,
+        client_ip,
         status_min,
         status_max,
         limit,

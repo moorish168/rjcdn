@@ -343,6 +343,9 @@ psql "$DATABASE_URL" <<'SQL'
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_access_logs_status_ts
     ON access_logs (status, ts DESC);
 
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_access_logs_client_ip_ts
+    ON access_logs (client_ip, ts DESC);
+
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_waf_events_action_ts
     ON waf_events (action, ts DESC);
 SQL
@@ -356,10 +359,15 @@ SQL
 -- 检查
 SELECT indexrelid::regclass AS index, indisvalid
 FROM pg_index
-WHERE indexrelid::regclass::text IN ('idx_access_logs_status_ts','idx_waf_events_action_ts');
+WHERE indexrelid::regclass::text IN (
+  'idx_access_logs_status_ts',
+  'idx_access_logs_client_ip_ts',
+  'idx_waf_events_action_ts'
+);
 
 -- 有 indisvalid = false 时先删掉再重建
 DROP INDEX CONCURRENTLY IF EXISTS idx_access_logs_status_ts;
+DROP INDEX CONCURRENTLY IF EXISTS idx_access_logs_client_ip_ts;
 DROP INDEX CONCURRENTLY IF EXISTS idx_waf_events_action_ts;
 ```
 
