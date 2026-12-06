@@ -49,7 +49,7 @@
             <col style="width: var(--col-ip)" />
             <col style="width: var(--col-method)" />
             <col style="width: var(--col-host)" />
-            <col />
+            <col style="width: var(--col-url)" />
             <col style="width: var(--col-ua)" />
             <col style="width: var(--col-status)" />
             <col style="width: var(--col-cache)" />
@@ -64,7 +64,7 @@
               <th>客户端 IP</th>
               <th>方法</th>
               <th>域名</th>
-              <th style="min-width: 220px">路径</th>
+              <th>URL</th>
               <th>User-Agent</th>
               <th>状态</th>
               <th>缓存</th>
@@ -79,8 +79,8 @@
               <td class="text-2">
                 <span class="cell-ellipsis" :title="r.node_id || '—'">{{ r.node_id || '—' }}</span>
               </td>
-              <td class="mono ip-cell" :title="r.client_ip || '—'">
-                {{ r.client_ip || '—' }}
+              <td class="mono">
+                <span class="cell-ellipsis" :title="r.client_ip || '—'">{{ r.client_ip || '—' }}</span>
               </td>
               <td>
                 <span class="method" :class="r.method?.toLowerCase()">{{ r.method }}</span>
@@ -89,7 +89,7 @@
                 <span class="cell-ellipsis" :title="r.host || '—'">{{ r.host || '—' }}</span>
               </td>
               <td>
-                <span class="mono cell-ellipsis" :title="r.path">{{ r.path }}</span>
+                <span class="mono cell-ellipsis" :title="r.path || '—'">{{ r.path || '—' }}</span>
               </td>
               <td class="ua-cell text-2">
                 <span class="cell-ellipsis" :title="r.user_agent || '—'">{{ r.user_agent || '—' }}</span>
@@ -152,7 +152,7 @@ function exportLogs() {
     { key: 'ts', label: '时间' },
     { key: 'host', label: '域名' },
     { key: 'method', label: '方法' },
-    { key: 'path', label: '路径' },
+    { key: 'path', label: 'URL' },
     { key: 'status', label: '状态码' },
     { key: 'cache_status', label: '缓存状态' },
     { key: 'action', label: '动作' },
@@ -241,79 +241,75 @@ onMounted(load)
   color: var(--text-2);
 }
 
-/* Width presets are defined on the table so scoped col selectors below
-   inherit the same custom properties. */
+/*
+  Fixed column widths that never shrink to fit the viewport.
+  Table width = sum of columns; narrow screens scroll horizontally.
+*/
 .log-table {
-  --col-time: 160px;
-  --col-node: 105px;
-  --col-ip: 300px;
-  --col-method: 68px;
-  --col-host: 150px;
-  --col-ua: 180px;
-  --col-status: 68px;
-  --col-cache: 78px;
-  --col-action: 88px;
-  --col-size: 78px;
-  --col-latency: 78px;
-  min-width: 1400px;
+  --col-time: 168px;
+  --col-node: 120px;
+  --col-ip: 168px;
+  --col-method: 72px;
+  --col-host: 180px;
+  --col-url: 420px;
+  --col-ua: 220px;
+  --col-status: 72px;
+  --col-cache: 88px;
+  --col-action: 100px;
+  --col-size: 88px;
+  --col-latency: 88px;
+  /* 168+120+168+72+180+420+220+72+88+100+88+88 = 1784 */
+  width: 1784px;
+  min-width: 1784px;
+  max-width: none;
+  table-layout: fixed;
+  font-size: 13px;
 }
-
 
 @media (min-width: 1920px) {
   .log-table {
-    --col-time: 170px;
-    --col-node: 125px;
-    --col-ip: 300px;
-    --col-method: 72px;
-    --col-host: 190px;
-    --col-ua: 300px;
-    --col-status: 72px;
-    --col-cache: 88px;
-    --col-action: 105px;
-    --col-size: 88px;
-    --col-latency: 88px;
+    --col-time: 176px;
+    --col-node: 132px;
+    --col-ip: 176px;
+    --col-method: 76px;
+    --col-host: 200px;
+    --col-url: 520px;
+    --col-ua: 260px;
+    --col-status: 76px;
+    --col-cache: 96px;
+    --col-action: 112px;
+    --col-size: 96px;
+    --col-latency: 96px;
+    /* 176+132+176+76+200+520+260+76+96+112+96+96 = 2016 */
+    width: 2016px;
+    min-width: 2016px;
   }
 }
 
 @media (min-width: 2560px) {
   .log-table {
-    --col-time: 220px;
-    --col-node: 180px;
-    --col-ip: 300px;
-    --col-method: 90px;
-    --col-host: 260px;
-    --col-ua: 500px;
-    --col-status: 90px;
-    --col-cache: 110px;
-    --col-action: 140px;
-    --col-size: 110px;
-    --col-latency: 110px;
+    --col-time: 200px;
+    --col-node: 160px;
+    --col-ip: 200px;
+    --col-method: 88px;
+    --col-host: 240px;
+    --col-url: 640px;
+    --col-ua: 320px;
+    --col-status: 88px;
+    --col-cache: 112px;
+    --col-action: 128px;
+    --col-size: 112px;
+    --col-latency: 112px;
+    /* 200+160+200+88+240+640+320+88+112+128+112+112 = 2400 */
+    width: 2400px;
+    min-width: 2400px;
+    font-size: 14px;
   }
 
   .log-table th,
   .log-table td {
     padding-left: 18px;
     padding-right: 18px;
-  }
-
-  .log-table .cell-ellipsis {
-    font-size: 14.5px;
-  }
-}
-
-@media (min-width: 3200px) {
-  .log-table {
-    --col-time: 240px;
-    --col-node: 200px;
-    --col-ip: 300px;
-    --col-method: 96px;
-    --col-host: 300px;
-    --col-ua: 500px;
-    --col-status: 96px;
-    --col-cache: 120px;
-    --col-action: 160px;
-    --col-size: 120px;
-    --col-latency: 120px;
   }
 }
 
@@ -329,19 +325,6 @@ onMounted(load)
 .log-table .method {
   display: inline-flex;
   max-width: 100%;
-}
-
-/* ---------------------------------------------------------------
-   List typography
-   --------------------------------------------------------------- */
-
-.log-table {
-  font-size: 13px;
-}
-
-.ip-cell {
-  overflow-wrap: anywhere;
-  white-space: normal;
 }
 
 .log-pagination {
@@ -400,10 +383,6 @@ onMounted(load)
 }
 
 @media (min-width: 2560px) {
-  .log-table {
-    font-size: 14px;
-  }
-
   .log-table th {
     font-size: 11.5px;
     letter-spacing: 0.06em;
